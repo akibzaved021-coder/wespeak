@@ -1,0 +1,1128 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WESPEAK (wespeak.com) — Public Thought & Opinion Wall</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    animation: {
+                        'fade-in-up': 'fadeInUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+                        'pulse-slow': 'pulse 6s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    },
+                    keyframes: {
+                        fadeInUp: {
+                            '0%': { opacity: '0', transform: 'translateY(14px) scale(0.98)' },
+                            '100%': { opacity: '1', transform: 'translateY(0) scale(1)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #090d16;
+            color: #f8fafc;
+            overflow-x: hidden;
+        }
+
+        /* Ambient Glowing Background Mesh */
+        .ambient-bg {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            overflow: hidden;
+            pointer-events: none;
+            background: radial-gradient(circle at 50% 0%, #131c31 0%, #090d16 70%);
+        }
+
+        .orb-1 {
+            position: absolute;
+            top: -10%;
+            left: 15%;
+            width: 38vw;
+            height: 38vw;
+            min-width: 300px;
+            min-height: 300px;
+            border-radius: 9999px;
+            background: radial-gradient(circle, rgba(99, 102, 241, 0.16) 0%, rgba(99, 102, 241, 0) 70%);
+            filter: blur(40px);
+        }
+
+        .orb-2 {
+            position: absolute;
+            top: 25%;
+            right: 5%;
+            width: 35vw;
+            height: 35vw;
+            min-width: 280px;
+            min-height: 280px;
+            border-radius: 9999px;
+            background: radial-gradient(circle, rgba(236, 72, 153, 0.12) 0%, rgba(236, 72, 153, 0) 70%);
+            filter: blur(45px);
+        }
+
+        .orb-3 {
+            position: absolute;
+            bottom: -10%;
+            left: 25%;
+            width: 42vw;
+            height: 42vw;
+            min-width: 320px;
+            min-height: 320px;
+            border-radius: 9999px;
+            background: radial-gradient(circle, rgba(14, 165, 233, 0.11) 0%, rgba(14, 165, 233, 0) 70%);
+            filter: blur(50px);
+        }
+
+        /* Glassmorphism Surfaces */
+        .glass-card {
+            background: rgba(17, 24, 39, 0.68);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.45);
+        }
+
+        .glass-card-hover {
+            transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+        }
+
+        .glass-card-hover:hover {
+            border-color: rgba(129, 140, 248, 0.28);
+            box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.55);
+        }
+
+        .glass-nav {
+            background: rgba(9, 13, 22, 0.78);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #090d16;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1e293b;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #334155;
+        }
+
+        /* Hide horizontal scrollbar on filter pills */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-indigo-500/30 selection:text-indigo-200">
+
+    <!-- Ambient Background -->
+    <div class="ambient-bg">
+        <div class="orb-1 animate-pulse-slow"></div>
+        <div class="orb-2 animate-pulse-slow" style="animation-delay: 2s;"></div>
+        <div class="orb-3 animate-pulse-slow" style="animation-delay: 4s;"></div>
+    </div>
+
+    <!-- Top Navigation Bar -->
+    <header class="glass-nav sticky top-0 z-40">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+            <!-- Brand Logo -->
+            <a href="#" class="flex items-center gap-2.5 group focus:outline-none">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 p-[1px] shadow-lg shadow-indigo-500/20 group-hover:scale-105 transition-transform">
+                    <div class="w-full h-full bg-slate-950/90 rounded-[11px] flex items-center justify-center">
+                        <i data-lucide="sparkles" class="w-4 h-4 text-indigo-400"></i>
+                    </div>
+                </div>
+                <div class="flex items-center flex-wrap gap-x-2">
+                    <div class="flex flex-col leading-none">
+                        <span class="font-display font-extrabold text-lg tracking-tight bg-gradient-to-r from-white via-slate-200 to-slate-400 bg-clip-text text-transparent">
+                            WESPEAK
+                        </span>
+                        <span class="text-[11px] font-medium text-indigo-400 tracking-wide">
+                            wespeak.com
+                        </span>
+                    </div>
+                    <span class="hidden sm:inline-flex items-center ml-1 px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 mr-1.5 animate-ping"></span>
+                        Live Wall
+                    </span>
+                </div>
+            </a>
+
+            <!-- User Identity Badge / Set Name Button -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <button id="nav-identity-btn" onclick="openNameModal(true)" class="flex items-center gap-2.5 pl-2 pr-3 py-1.5 rounded-full bg-slate-800/80 hover:bg-slate-800 border border-slate-700/80 hover:border-indigo-500/40 transition-all text-left group">
+                    <div id="nav-avatar" class="w-7 h-7 rounded-full bg-gradient-to-tr from-indigo-500 to-purple-500 flex items-center justify-center text-xs font-bold text-white shadow-inner">
+                        ?
+                    </div>
+                    <div class="flex flex-col">
+                        <span id="nav-username" class="text-xs sm:text-sm font-semibold text-slate-200 max-w-[110px] sm:max-w-[160px] truncate">
+                            Guest Visitor
+                        </span>
+                    </div>
+                    <i data-lucide="pencil" class="w-3.5 h-3.5 text-slate-400 group-hover:text-indigo-400 transition-colors ml-0.5"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-1 w-full max-w-4xl mx-auto px-4 sm:px-6 pt-8 pb-20">
+        
+        <!-- Hero Section -->
+        <section class="text-center max-w-2xl mx-auto mb-8 sm:mb-10">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-indigo-300 text-xs font-medium mb-4">
+                <i data-lucide="message-square-quote" class="w-3.5 h-3.5"></i>
+                <span>wespeak.com — An open canvas for human perspective</span>
+            </div>
+            <h1 class="font-display text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-[1.15] mb-3">
+                Speak your mind. <br class="hidden sm:inline" />
+                <span class="bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400 bg-clip-text text-transparent">
+                    Leave a mark in time.
+                </span>
+            </h1>
+            <p class="text-slate-400 text-sm sm:text-base leading-relaxed">
+                Share an honest opinion, a fleeting shower thought, or a bold idea on <span class="text-slate-200 font-medium">wespeak.com</span>. Introduce yourself once, and your words join the live wall stamped with exact date and time.
+            </p>
+        </section>
+
+        <!-- Thought Composer Card -->
+        <section id="composer-section" class="mb-8 relative">
+            <div class="glass-card rounded-2xl p-4 sm:p-6 relative overflow-hidden">
+                <!-- Subtle top highlight line -->
+                <div class="absolute top-0 inset-x-0 h-[1px] bg-gradient-to-r from-transparent via-indigo-400/50 to-transparent"></div>
+
+                <!-- Locked Overlay (Shown if user hasn't entered their name yet) -->
+                <div id="composer-gate-overlay" class="hidden absolute inset-0 z-20 bg-slate-950/80 backdrop-blur-md flex flex-col items-center justify-center p-6 text-center rounded-2xl">
+                    <div class="w-12 h-12 rounded-2xl bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center mb-3 text-indigo-400">
+                        <i data-lucide="user-check" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="font-display font-bold text-lg text-white mb-1">Introduce yourself first</h3>
+                    <p class="text-slate-400 text-sm max-w-sm mb-4">
+                        Before posting on the wall, let everyone know who is speaking. It only takes 3 seconds and is saved for future visits.
+                    </p>
+                    <button onclick="openNameModal(false)" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-semibold text-sm shadow-lg shadow-indigo-600/25 transition-all active:scale-95 flex items-center gap-2">
+                        <span>Enter Your Name to Post</span>
+                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+                <!-- Composer Header -->
+                <div class="flex items-center justify-between gap-3 mb-4">
+                    <div class="flex items-center gap-3">
+                        <div id="composer-avatar" class="w-10 h-10 rounded-full bg-gradient-to-tr from-indigo-500 to-pink-500 flex items-center justify-center text-sm font-bold text-white shadow-md">
+                            ?
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs text-slate-400">Posting as</span>
+                                <span id="composer-author-name" class="text-sm font-bold text-white">Guest</span>
+                                <button onclick="openNameModal(true)" class="text-xs text-indigo-400 hover:text-indigo-300 underline underline-offset-2 font-medium">
+                                    change
+                                </button>
+                            </div>
+                            <div id="live-clock-display" class="text-[11px] text-slate-400 flex items-center gap-1.5 mt-0.5">
+                                <i data-lucide="clock" class="w-3 h-3 text-indigo-400"></i>
+                                <span id="live-timestamp-text">Loading current time...</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Textarea Input -->
+                <div class="relative mb-4">
+                    <textarea 
+                        id="thought-input" 
+                        rows="3" 
+                        maxlength="600"
+                        placeholder="What's on your mind right now? Share an opinion, reflection, or idea..."
+                        class="w-full bg-slate-950/60 border border-slate-800 focus:border-indigo-500/60 focus:ring-2 focus:ring-indigo-500/20 rounded-xl p-3.5 sm:p-4 text-slate-100 placeholder-slate-500 text-sm sm:text-base resize-none transition-all focus:outline-none leading-relaxed"
+                    ></textarea>
+                    <div class="flex justify-between items-center mt-1.5 px-1">
+                        <span class="text-[11px] text-slate-500">Be kind, thoughtful, and authentic.</span>
+                        <span id="char-counter" class="text-xs font-medium text-slate-400">0 / 600</span>
+                    </div>
+                </div>
+
+                <!-- Mood/Topic Tag Selector & Submit Button -->
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2 border-t border-slate-800/80">
+                    <!-- Tags -->
+                    <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1" id="composer-tags">
+                        <button type="button" data-tag="Thought" class="tag-select-btn active px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all flex items-center gap-1.5 bg-indigo-500/20 text-indigo-300 border-indigo-500/40">
+                            <span>💭</span> Thought
+                        </button>
+                        <button type="button" data-tag="Opinion" class="tag-select-btn px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all flex items-center gap-1.5 bg-slate-900/70 text-slate-400 border-slate-800 hover:border-slate-700 hover:text-slate-200">
+                            <span>🔥</span> Opinion
+                        </button>
+                        <button type="button" data-tag="Idea" class="tag-select-btn px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all flex items-center gap-1.5 bg-slate-900/70 text-slate-400 border-slate-800 hover:border-slate-700 hover:text-slate-200">
+                            <span>💡</span> Idea
+                        </button>
+                        <button type="button" data-tag="Reflection" class="tag-select-btn px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all flex items-center gap-1.5 bg-slate-900/70 text-slate-400 border-slate-800 hover:border-slate-700 hover:text-slate-200">
+                            <span>🌙</span> Reflection
+                        </button>
+                        <button type="button" data-tag="Question" class="tag-select-btn px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all flex items-center gap-1.5 bg-slate-900/70 text-slate-400 border-slate-800 hover:border-slate-700 hover:text-slate-200">
+                            <span>❓</span> Question
+                        </button>
+                    </div>
+
+                    <!-- Post Action -->
+                    <button 
+                        id="publish-btn" 
+                        type="button"
+                        onclick="handlePublishThought()"
+                        class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 via-indigo-500 to-purple-600 hover:from-indigo-500 hover:to-purple-500 disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold text-sm shadow-lg shadow-indigo-600/25 transition-all active:scale-[0.98] flex items-center justify-center gap-2 shrink-0"
+                    >
+                        <i data-lucide="send" class="w-4 h-4"></i>
+                        <span>Post Thought</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Feed Controls: Search, Filter & Sort -->
+        <section class="mb-6 space-y-3">
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+                <!-- Search Input -->
+                <div class="relative flex-1">
+                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                    <input 
+                        type="text" 
+                        id="search-input" 
+                        placeholder="Search thoughts, keywords, or people..." 
+                        class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-900/70 border border-slate-800 focus:border-indigo-500/50 focus:outline-none text-sm text-slate-200 placeholder-slate-500 transition-colors"
+                    >
+                </div>
+
+                <!-- Sort Selector -->
+                <div class="flex items-center gap-2 shrink-0">
+                    <div class="flex bg-slate-900/80 p-1 rounded-xl border border-slate-800 w-full sm:w-auto">
+                        <button onclick="setSortMode('newest')" id="sort-newest" class="flex-1 sm:flex-initial px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all bg-indigo-600 text-white shadow">
+                            Newest
+                        </button>
+                        <button onclick="setSortMode('popular')" id="sort-popular" class="flex-1 sm:flex-initial px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-slate-200">
+                            Most Resonated
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Category Filter Pills & Total Counter -->
+            <div class="flex items-center justify-between gap-3 pt-1">
+                <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1" id="feed-filter-pills">
+                    <button onclick="setFilterTag('ALL')" data-filter="ALL" class="filter-pill active px-3 py-1 rounded-full text-xs font-semibold bg-white text-slate-950 transition-all shrink-0">
+                        All Posts
+                    </button>
+                    <button onclick="setFilterTag('Thought')" data-filter="Thought" class="filter-pill px-3 py-1 rounded-full text-xs font-medium bg-slate-900/80 text-slate-400 border border-slate-800 hover:border-slate-700 hover:text-slate-200 transition-all shrink-0">
+                        💭 Thoughts
+                    </button>
+                    <button onclick="setFilterTag('Opinion')" data-filter="Opinion" class="filter-pill px-3 py-1 rounded-full text-xs font-medium bg-slate-900/80 text-slate-400 border border-slate-800 hover:border-slate-700 hover:text-slate-200 transition-all shrink-0">
+                        🔥 Opinions
+                    </button>
+                    <button onclick="setFilterTag('Idea')" data-filter="Idea" class="filter-pill px-3 py-1 rounded-full text-xs font-medium bg-slate-900/80 text-slate-400 border border-slate-800 hover:border-slate-700 hover:text-slate-200 transition-all shrink-0">
+                        💡 Ideas
+                    </button>
+                    <button onclick="setFilterTag('Reflection')" data-filter="Reflection" class="filter-pill px-3 py-1 rounded-full text-xs font-medium bg-slate-900/80 text-slate-400 border border-slate-800 hover:border-slate-700 hover:text-slate-200 transition-all shrink-0">
+                        🌙 Reflections
+                    </button>
+                    <button onclick="setFilterTag('Question')" data-filter="Question" class="filter-pill px-3 py-1 rounded-full text-xs font-medium bg-slate-900/80 text-slate-400 border border-slate-800 hover:border-slate-700 hover:text-slate-200 transition-all shrink-0">
+                        ❓ Questions
+                    </button>
+                </div>
+
+                <span id="posts-count-badge" class="text-xs text-slate-400 font-medium shrink-0 hidden sm:inline">
+                    0 thoughts
+                </span>
+            </div>
+        </section>
+
+        <!-- Thoughts Wall Stream -->
+        <section id="thoughts-feed" class="space-y-4">
+            <!-- Loading Skeletons -->
+            <div id="feed-loading" class="space-y-4">
+                <div class="glass-card rounded-2xl p-6 animate-pulse">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 rounded-full bg-slate-800"></div>
+                        <div class="space-y-2">
+                            <div class="h-3.5 w-32 bg-slate-800 rounded"></div>
+                            <div class="h-2.5 w-44 bg-slate-800/70 rounded"></div>
+                        </div>
+                    </div>
+                    <div class="space-y-2">
+                        <div class="h-3.5 w-full bg-slate-800 rounded"></div>
+                        <div class="h-3.5 w-4/5 bg-slate-800 rounded"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Empty State (Clean Wall / Zero Matches) -->
+        <div id="empty-state" class="hidden glass-card rounded-2xl p-10 sm:p-12 text-center relative overflow-hidden">
+            <div class="absolute top-0 inset-x-0 h-[1px] bg-gradient-to-r from-transparent via-indigo-400/40 to-transparent"></div>
+            <div class="w-16 h-16 rounded-2xl bg-indigo-500/10 border border-indigo-500/25 flex items-center justify-center mx-auto mb-4 text-indigo-400 shadow-lg shadow-indigo-500/10">
+                <i id="empty-state-icon" data-lucide="mic" class="w-8 h-8"></i>
+            </div>
+            <h3 id="empty-state-title" class="font-display font-bold text-xl text-white mb-2">
+                No voices yet. Be the very first to speak on wespeak.com!
+            </h3>
+            <p id="empty-state-desc" class="text-slate-400 text-sm max-w-md mx-auto mb-6 leading-relaxed">
+                This wall is completely fresh and waiting for its first real voice. Share what is on your mind above and stamp your moment in time.
+            </p>
+            <button id="empty-state-action" onclick="focusComposerOrOnboard()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white text-xs sm:text-sm font-semibold shadow-lg shadow-indigo-600/25 transition-all active:scale-95">
+                Start the Conversation
+            </button>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-800/70 py-6 text-center text-xs text-slate-500">
+        <div class="max-w-4xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
+            <p><span class="text-slate-300 font-semibold">WESPEAK</span> (<span class="text-indigo-400">wespeak.com</span>) — Every voice matters. Every moment timestamped.</p>
+            <p id="connection-status" class="flex items-center gap-1.5 text-slate-400">
+                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                <span>Synced in real time</span>
+            </p>
+        </div>
+    </footer>
+
+    <!-- =====================================================================
+         ONE-TIME NAME ONBOARDING MODAL
+         Appears automatically on first visit before posting anything.
+    ====================================================================== -->
+    <div id="name-onboarding-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md transition-opacity">
+        <div class="glass-card border-indigo-500/30 w-full max-w-md rounded-3xl p-6 sm:p-8 relative shadow-2xl animate-fade-in-up">
+            <!-- Decorative Glow -->
+            <div class="absolute -top-12 left-1/2 -translate-x-1/2 w-24 h-24 bg-indigo-500/30 rounded-full blur-2xl pointer-events-none"></div>
+
+            <!-- Close button (only shown when editing an existing name, hidden on mandatory first-time onboarding) -->
+            <button id="modal-close-btn" onclick="closeNameModal()" class="hidden absolute top-5 right-5 p-2 rounded-full text-slate-400 hover:text-white hover:bg-slate-800/80 transition-colors" aria-label="Close modal">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+
+            <div class="flex items-center gap-3 mb-5">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white shadow-lg shadow-indigo-500/30">
+                    <i data-lucide="sparkles" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-widest text-indigo-400">wespeak.com</span>
+                    <div class="font-display font-extrabold text-sm text-slate-300">WESPEAK Community Wall</div>
+                </div>
+            </div>
+
+            <h2 id="modal-title" class="font-display text-2xl font-extrabold text-white tracking-tight mb-2">
+                Welcome to WESPEAK
+            </h2>
+            <p id="modal-subtitle" class="text-slate-400 text-sm leading-relaxed mb-6">
+                Before you share your thoughts on <span class="text-slate-200 font-medium">wespeak.com</span>, tell us what we should call you. This is a <span class="text-indigo-300 font-medium">one-time step</span>—your name will appear alongside your date &amp; time on every post.
+            </p>
+
+            <form id="onboarding-form" onsubmit="submitUserName(event)" class="space-y-4">
+                <div>
+                    <label for="visitor-name-input" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">
+                        Your Display Name
+                    </label>
+                    <div class="relative">
+                        <i data-lucide="user" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input 
+                            type="text" 
+                            id="visitor-name-input" 
+                            required 
+                            minlength="2" 
+                            maxlength="32"
+                            autocomplete="name"
+                            placeholder="e.g., Aarav Sharma, Maya, NightOwl..."
+                            class="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-950/90 border border-slate-700 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/25 text-white placeholder-slate-500 text-sm sm:text-base focus:outline-none transition-all"
+                        >
+                    </div>
+                    <p id="name-error-msg" class="hidden text-xs text-rose-400 mt-1.5">
+                        Please enter at least 2 characters for your name.
+                    </p>
+                </div>
+
+                <button 
+                    type="submit" 
+                    class="w-full py-3 px-5 rounded-xl bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 hover:from-indigo-500 hover:via-purple-500 hover:to-pink-500 text-white font-semibold text-sm sm:text-base shadow-lg shadow-indigo-600/30 transition-all active:scale-[0.98] flex items-center justify-center gap-2"
+                >
+                    <span id="modal-submit-text">Continue to the Wall</span>
+                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </button>
+            </form>
+
+            <div class="mt-5 pt-4 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-500">
+                <span class="flex items-center gap-1.5">
+                    <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-400"></i>
+                    No password or email needed
+                </span>
+                <button type="button" onclick="browseReadOnly()" id="browse-first-btn" class="text-slate-400 hover:text-slate-200 underline underline-offset-2">
+                    Read wall first
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- =====================================================================
+         APPLICATION LOGIC & REAL-TIME CLOUD SYNC
+    ====================================================================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, addDoc, onSnapshot, doc, updateDoc, increment, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // ------------------------------------------------------------------
+        // 1. STATE MANAGEMENT
+        // ------------------------------------------------------------------
+        const STORAGE_NAME_KEY = 'wespeak_visitor_name_v1';
+        const STORAGE_LIKED_KEY = 'wespeak_liked_ids_v1';
+
+        let currentUserName = localStorage.getItem(STORAGE_NAME_KEY) || '';
+        let likedThoughtIds = new Set(JSON.parse(localStorage.getItem(STORAGE_LIKED_KEY) || '[]'));
+        let selectedComposerTag = 'Thought';
+        let activeFilterTag = 'ALL';
+        let sortMode = 'newest'; // 'newest' | 'popular'
+        let searchQuery = '';
+        let allThoughts = [];
+        let firebaseReady = false;
+        let db = null;
+        let auth = null;
+        let currentAuthUser = null;
+
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'wespeak-com-public-wall';
+
+        // ------------------------------------------------------------------
+        // 2. AVATAR & TAG VISUAL HELPERS
+        // ------------------------------------------------------------------
+        const AVATAR_GRADIENTS = [
+            'from-indigo-500 to-purple-600',
+            'from-pink-500 to-rose-600',
+            'from-emerald-500 to-teal-600',
+            'from-amber-500 to-orange-600',
+            'from-sky-500 to-blue-600',
+            'from-violet-500 to-fuchsia-600'
+        ];
+
+        function getAvatarStyle(name) {
+            if (!name) return { initials: '?', gradient: AVATAR_GRADIENTS[0] };
+            const clean = name.trim();
+            const parts = clean.split(/\s+/);
+            const initials = parts.length > 1
+                ? (parts[0][0] + parts[parts.length - 1][0]).toUpperCase()
+                : clean.slice(0, 2).toUpperCase();
+            let hash = 0;
+            for (let i = 0; i < clean.length; i++) {
+                hash = clean.charCodeAt(i) + ((hash << 5) - hash);
+            }
+            const gradient = AVATAR_GRADIENTS[Math.abs(hash) % AVATAR_GRADIENTS.length];
+            return { initials, gradient };
+        }
+
+        const TAG_STYLES = {
+            'Thought': { emoji: '💭', badge: 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30' },
+            'Opinion': { emoji: '🔥', badge: 'bg-rose-500/15 text-rose-300 border-rose-500/30' },
+            'Idea': { emoji: '💡', badge: 'bg-amber-500/15 text-amber-300 border-amber-500/30' },
+            'Reflection': { emoji: '🌙', badge: 'bg-purple-500/15 text-purple-300 border-purple-500/30' },
+            'Question': { emoji: '❓', badge: 'bg-sky-500/15 text-sky-300 border-sky-500/30' }
+        };
+
+        // ------------------------------------------------------------------
+        // 3. DATE & TIME FORMATTING (EXACT DATE + EXACT TIME + RELATIVE)
+        // ------------------------------------------------------------------
+        function formatExactDateTime(ms) {
+            const date = new Date(ms);
+            const datePart = date.toLocaleDateString('en-US', {
+                month: 'short',
+                day: 'numeric',
+                year: 'numeric'
+            });
+            const timePart = date.toLocaleTimeString('en-US', {
+                hour: 'numeric',
+                minute: '2-digit',
+                hour12: true
+            });
+            return `${datePart} • ${timePart}`;
+        }
+
+        function formatRelativeTime(ms) {
+            const diffSec = Math.max(1, Math.floor((Date.now() - ms) / 1000));
+            if (diffSec < 60) return 'Just now';
+            const diffMin = Math.floor(diffSec / 60);
+            if (diffMin < 60) return `${diffMin}m ago`;
+            const diffHr = Math.floor(diffMin / 60);
+            if (diffHr < 24) return `${diffHr}h ago`;
+            const diffDay = Math.floor(diffHr / 24);
+            if (diffDay < 7) return `${diffDay}d ago`;
+            return '';
+        }
+
+        function updateLiveClock() {
+            const el = document.getElementById('live-timestamp-text');
+            if (el) {
+                el.textContent = `Stamp: ${formatExactDateTime(Date.now())}`;
+            }
+        }
+
+        // ------------------------------------------------------------------
+        // 4. ONE-TIME NAME ONBOARDING LOGIC
+        // ------------------------------------------------------------------
+        function syncIdentityUI() {
+            const navNameEl = document.getElementById('nav-username');
+            const navAvatarEl = document.getElementById('nav-avatar');
+            const composerNameEl = document.getElementById('composer-author-name');
+            const composerAvatarEl = document.getElementById('composer-avatar');
+            const gateOverlay = document.getElementById('composer-gate-overlay');
+
+            if (currentUserName && currentUserName.trim().length >= 2) {
+                const { initials, gradient } = getAvatarStyle(currentUserName);
+                navNameEl.textContent = currentUserName;
+                navAvatarEl.textContent = initials;
+                navAvatarEl.className = `w-7 h-7 rounded-full bg-gradient-to-tr ${gradient} flex items-center justify-center text-xs font-bold text-white shadow-inner`;
+
+                composerNameEl.textContent = currentUserName;
+                composerAvatarEl.textContent = initials;
+                composerAvatarEl.className = `w-10 h-10 rounded-full bg-gradient-to-tr ${gradient} flex items-center justify-center text-sm font-bold text-white shadow-md`;
+
+                gateOverlay.classList.add('hidden');
+            } else {
+                navNameEl.textContent = 'Set Your Name';
+                navAvatarEl.textContent = '?';
+                gateOverlay.classList.remove('hidden');
+            }
+        }
+
+        window.openNameModal = function(isEditing = false) {
+            const modal = document.getElementById('name-onboarding-modal');
+            const input = document.getElementById('visitor-name-input');
+            const title = document.getElementById('modal-title');
+            const subtitle = document.getElementById('modal-subtitle');
+            const submitText = document.getElementById('modal-submit-text');
+            const closeBtn = document.getElementById('modal-close-btn');
+            const browseBtn = document.getElementById('browse-first-btn');
+
+            if (isEditing && currentUserName) {
+                title.textContent = 'Update Your Display Name';
+                subtitle.textContent = 'Change how your name appears on new thoughts you post on wespeak.com.';
+                submitText.textContent = 'Save Name';
+                input.value = currentUserName;
+                closeBtn.classList.remove('hidden');
+                browseBtn.classList.add('hidden');
+            } else {
+                title.textContent = 'Welcome to WESPEAK';
+                subtitle.innerHTML = 'Before you share your thoughts on <span class="text-slate-200 font-medium">wespeak.com</span>, tell us what we should call you. This is a <span class="text-indigo-300 font-medium">one-time step</span>—your name will appear alongside your date &amp; time on every post.';
+                submitText.textContent = 'Continue to wespeak.com';
+                input.value = currentUserName || '';
+                closeBtn.classList.add('hidden');
+                browseBtn.classList.remove('hidden');
+            }
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => input.focus(), 60);
+        };
+
+        window.closeNameModal = function() {
+            const modal = document.getElementById('name-onboarding-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        };
+
+        window.focusComposerOrOnboard = function() {
+            if (!currentUserName || currentUserName.trim().length < 2) {
+                openNameModal(false);
+            } else {
+                const thoughtBox = document.getElementById('thought-input');
+                if (thoughtBox) {
+                    thoughtBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    thoughtBox.focus();
+                }
+            }
+        };
+
+        window.browseReadOnly = function() {
+            closeNameModal();
+            showToast('Reading mode — enter your name anytime to post!', 'info');
+        };
+
+        window.submitUserName = function(event) {
+            event.preventDefault();
+            const input = document.getElementById('visitor-name-input');
+            const errorMsg = document.getElementById('name-error-msg');
+            const rawName = input.value.trim();
+
+            if (rawName.length < 2) {
+                errorMsg.classList.remove('hidden');
+                input.focus();
+                return;
+            }
+
+            errorMsg.classList.add('hidden');
+            currentUserName = rawName;
+            localStorage.setItem(STORAGE_NAME_KEY, currentUserName);
+
+            syncIdentityUI();
+            closeNameModal();
+            showToast(`Welcome to WESPEAK, ${currentUserName}!`, 'success');
+
+            const thoughtBox = document.getElementById('thought-input');
+            if (thoughtBox) thoughtBox.focus();
+        };
+
+        // ------------------------------------------------------------------
+        // 5. FIREBASE INITIALIZATION & REAL-TIME SYNC
+        // ------------------------------------------------------------------
+        async function initCloudSync() {
+            const statusEl = document.getElementById('connection-status');
+
+            try {
+                if (typeof __firebase_config === 'undefined' || !__firebase_config) {
+                    throw new Error('No cloud config detected, using local mode');
+                }
+
+                const firebaseConfig = JSON.parse(__firebase_config);
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+
+                await new Promise((resolve) => {
+                    const unsubscribe = onAuthStateChanged(auth, (user) => {
+                        if (user) {
+                            currentAuthUser = user;
+                            unsubscribe();
+                            resolve(user);
+                        }
+                    });
+                });
+
+                firebaseReady = true;
+                const thoughtsCol = collection(db, 'artifacts', appId, 'public', 'data', 'thoughts');
+
+                onSnapshot(
+                    thoughtsCol,
+                    (snapshot) => {
+                        const docs = [];
+                        snapshot.forEach((docSnap) => {
+                            const data = docSnap.data();
+                            const createdAtMs = data.createdAt?.toMillis
+                                ? data.createdAt.toMillis()
+                                : (data.createdAtMs || Date.now());
+                            docs.push({
+                                id: docSnap.id,
+                                author: data.author || 'Anonymous',
+                                content: data.content || '',
+                                tag: data.tag || 'Thought',
+                                createdAtMs,
+                                likes: typeof data.likes === 'number' ? data.likes : 0
+                            });
+                        });
+
+                        // Start 100% clean with only real visitor posts from Firestore
+                        allThoughts = docs;
+                        renderThoughtsFeed();
+                    },
+                    (err) => {
+                        console.error('Firestore listener error:', err);
+                        allThoughts = [];
+                        renderThoughtsFeed();
+                    }
+                );
+            } catch (err) {
+                console.warn('Running in local fallback mode:', err.message);
+                firebaseReady = false;
+                if (statusEl) {
+                    statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-indigo-400"></span><span>Local Session Mode</span>`;
+                }
+                allThoughts = [];
+                renderThoughtsFeed();
+            }
+        }
+
+        // ------------------------------------------------------------------
+        // 6. PUBLISHING A NEW THOUGHT
+        // ------------------------------------------------------------------
+        window.handlePublishThought = async function() {
+            // Enforce one-time name check before posting
+            if (!currentUserName || currentUserName.trim().length < 2) {
+                openNameModal(false);
+                return;
+            }
+
+            const textarea = document.getElementById('thought-input');
+            const publishBtn = document.getElementById('publish-btn');
+            const content = textarea.value.trim();
+
+            if (!content) {
+                showToast('Write a thought first before posting!', 'error');
+                textarea.focus();
+                return;
+            }
+
+            publishBtn.disabled = true;
+            const originalBtnHTML = publishBtn.innerHTML;
+            publishBtn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Posting...</span>`;
+            lucide.createIcons();
+
+            const nowMs = Date.now();
+            const newPostPayload = {
+                author: currentUserName,
+                content: content,
+                tag: selectedComposerTag,
+                createdAtMs: nowMs,
+                likes: 0
+            };
+
+            try {
+                if (firebaseReady && db && auth && auth.currentUser) {
+                    const thoughtsCol = collection(db, 'artifacts', appId, 'public', 'data', 'thoughts');
+                    await addDoc(thoughtsCol, {
+                        ...newPostPayload,
+                        createdAt: serverTimestamp(),
+                        uid: auth.currentUser.uid
+                    });
+                } else {
+                    // Local session fallback
+                    allThoughts = [
+                        { id: 'local-' + nowMs, ...newPostPayload },
+                        ...allThoughts
+                    ];
+                    renderThoughtsFeed();
+                }
+
+                textarea.value = '';
+                document.getElementById('char-counter').textContent = '0 / 600';
+                showToast('Your thought is live on wespeak.com!', 'success');
+            } catch (err) {
+                console.error('Error posting thought:', err);
+                showToast('Could not publish right now. Please try again.', 'error');
+            } finally {
+                publishBtn.disabled = false;
+                publishBtn.innerHTML = originalBtnHTML;
+                lucide.createIcons();
+            }
+        };
+
+        // ------------------------------------------------------------------
+        // 7. LIKE / RESONATE INTERACTION
+        // ------------------------------------------------------------------
+        window.toggleResonate = async function(thoughtId) {
+            const isAlreadyLiked = likedThoughtIds.has(thoughtId);
+            const delta = isAlreadyLiked ? -1 : 1;
+
+            if (isAlreadyLiked) {
+                likedThoughtIds.delete(thoughtId);
+            } else {
+                likedThoughtIds.add(thoughtId);
+            }
+            localStorage.setItem(STORAGE_LIKED_KEY, JSON.stringify([...likedThoughtIds]));
+
+            // Optimistic UI update
+            const target = allThoughts.find((t) => t.id === thoughtId);
+            if (target) {
+                target.likes = Math.max(0, (target.likes || 0) + delta);
+                renderThoughtsFeed();
+            }
+
+            if (firebaseReady && db && !thoughtId.startsWith('local-')) {
+                try {
+                    const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'thoughts', thoughtId);
+                    await updateDoc(docRef, {
+                        likes: increment(delta)
+                    });
+                } catch (err) {
+                    console.warn('Could not sync reaction to cloud:', err);
+                }
+            }
+        };
+
+        // ------------------------------------------------------------------
+        // 8. FILTERING, SORTING & FEED RENDERING
+        // ------------------------------------------------------------------
+        window.setFilterTag = function(tag) {
+            activeFilterTag = tag;
+            document.querySelectorAll('.filter-pill').forEach((btn) => {
+                const isActive = btn.getAttribute('data-filter') === tag;
+                if (isActive) {
+                    btn.className = 'filter-pill active px-3 py-1 rounded-full text-xs font-semibold bg-white text-slate-950 transition-all shrink-0';
+                } else {
+                    btn.className = 'filter-pill px-3 py-1 rounded-full text-xs font-medium bg-slate-900/80 text-slate-400 border border-slate-800 hover:border-slate-700 hover:text-slate-200 transition-all shrink-0';
+                }
+            });
+            renderThoughtsFeed();
+        };
+
+        window.setSortMode = function(mode) {
+            sortMode = mode;
+            const newestBtn = document.getElementById('sort-newest');
+            const popularBtn = document.getElementById('sort-popular');
+
+            if (mode === 'newest') {
+                newestBtn.className = 'flex-1 sm:flex-initial px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all bg-indigo-600 text-white shadow';
+                popularBtn.className = 'flex-1 sm:flex-initial px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-slate-200';
+            } else {
+                popularBtn.className = 'flex-1 sm:flex-initial px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all bg-indigo-600 text-white shadow';
+                newestBtn.className = 'flex-1 sm:flex-initial px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-slate-200';
+            }
+            renderThoughtsFeed();
+        };
+
+        window.resetFilters = function() {
+            activeFilterTag = 'ALL';
+            searchQuery = '';
+            const searchInput = document.getElementById('search-input');
+            if (searchInput) searchInput.value = '';
+            setFilterTag('ALL');
+        };
+
+        function escapeHTML(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        function renderThoughtsFeed() {
+            const feedContainer = document.getElementById('thoughts-feed');
+            const emptyState = document.getElementById('empty-state');
+            const emptyTitle = document.getElementById('empty-state-title');
+            const emptyDesc = document.getElementById('empty-state-desc');
+            const emptyAction = document.getElementById('empty-state-action');
+            const emptyIcon = document.getElementById('empty-state-icon');
+            const countBadge = document.getElementById('posts-count-badge');
+
+            // 1. Filter
+            let filtered = allThoughts.filter((item) => {
+                const matchesTag = activeFilterTag === 'ALL' || item.tag === activeFilterTag;
+                const q = searchQuery.toLowerCase();
+                const matchesSearch = !q ||
+                    item.content.toLowerCase().includes(q) ||
+                    item.author.toLowerCase().includes(q) ||
+                    item.tag.toLowerCase().includes(q);
+                return matchesTag && matchesSearch;
+            });
+
+            // 2. Sort
+            filtered.sort((a, b) => {
+                if (sortMode === 'popular') {
+                    if ((b.likes || 0) !== (a.likes || 0)) {
+                        return (b.likes || 0) - (a.likes || 0);
+                    }
+                }
+                return (b.createdAtMs || 0) - (a.createdAtMs || 0);
+            });
+
+            countBadge.textContent = `${filtered.length} ${filtered.length === 1 ? 'thought' : 'thoughts'}`;
+
+            if (filtered.length === 0) {
+                feedContainer.innerHTML = '';
+                emptyState.classList.remove('hidden');
+
+                // Distinguish between a brand-new empty wall vs. an empty search/filter result
+                if (allThoughts.length === 0) {
+                    emptyIcon.setAttribute('data-lucide', 'mic');
+                    emptyTitle.textContent = 'No voices yet. Be the very first to speak on wespeak.com!';
+                    emptyDesc.textContent = 'This wall is completely fresh and waiting for its first real voice. Share what is on your mind above and stamp your moment in time.';
+                    emptyAction.textContent = 'Start the Conversation';
+                    emptyAction.onclick = () => focusComposerOrOnboard();
+                } else {
+                    emptyIcon.setAttribute('data-lucide', 'wind');
+                    emptyTitle.textContent = 'No matching thoughts found';
+                    emptyDesc.textContent = 'Try clearing your search query or switching to another topic filter—or post a new thought of your own!';
+                    emptyAction.textContent = 'Reset Filters';
+                    emptyAction.onclick = () => resetFilters();
+                }
+
+                lucide.createIcons();
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+
+            feedContainer.innerHTML = filtered.map((post) => {
+                const { initials, gradient } = getAvatarStyle(post.author);
+                const tagMeta = TAG_STYLES[post.tag] || TAG_STYLES['Thought'];
+                const exactStamp = formatExactDateTime(post.createdAtMs);
+                const relativeStamp = formatRelativeTime(post.createdAtMs);
+                const isLiked = likedThoughtIds.has(post.id);
+                const isOwnPost = currentUserName && post.author.trim().toLowerCase() === currentUserName.trim().toLowerCase();
+
+                return `
+                    <article class="glass-card glass-card-hover rounded-2xl p-5 sm:p-6 animate-fade-in-up">
+                        <div class="flex items-start justify-between gap-3 mb-3.5">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <div class="w-10 h-10 rounded-full bg-gradient-to-tr ${gradient} flex items-center justify-center text-sm font-bold text-white shadow-md shrink-0">
+                                    ${escapeHTML(initials)}
+                                </div>
+                                <div class="min-w-0">
+                                    <div class="flex items-center gap-2 flex-wrap">
+                                        <h3 class="font-display font-bold text-sm sm:text-base text-white truncate">
+                                            ${escapeHTML(post.author)}
+                                        </h3>
+                                        ${isOwnPost ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">You</span>` : ''}
+                                    </div>
+                                    <div class="flex items-center gap-1.5 text-xs text-slate-400 mt-0.5 flex-wrap">
+                                        <i data-lucide="calendar-clock" class="w-3.5 h-3.5 text-indigo-400 shrink-0"></i>
+                                        <span>${escapeHTML(exactStamp)}</span>
+                                        ${relativeStamp ? `<span class="text-slate-600">•</span><span class="text-slate-500">${escapeHTML(relativeStamp)}</span>` : ''}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold border shrink-0 ${tagMeta.badge}">
+                                <span>${tagMeta.emoji}</span>
+                                <span>${escapeHTML(post.tag)}</span>
+                            </span>
+                        </div>
+
+                        <p class="text-slate-200 text-sm sm:text-[15px] leading-relaxed whitespace-pre-line break-words mb-4">
+                            ${escapeHTML(post.content)}
+                        </p>
+
+                        <div class="flex items-center justify-between pt-3 border-t border-slate-800/70">
+                            <button
+                                type="button"
+                                onclick="toggleResonate('${escapeHTML(post.id)}')"
+                                class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all active:scale-95 ${
+                                    isLiked
+                                        ? 'bg-rose-500/15 text-rose-400 border border-rose-500/30'
+                                        : 'bg-slate-900/70 text-slate-400 border border-slate-800 hover:border-slate-700 hover:text-slate-200'
+                                }"
+                            >
+                                <i data-lucide="heart" class="w-3.5 h-3.5 ${isLiked ? 'fill-rose-400 text-rose-400' : ''}"></i>
+                                <span>${post.likes || 0}</span>
+                                <span class="hidden sm:inline">${isLiked ? 'Resonated' : 'Resonate'}</span>
+                            </button>
+
+                            <span class="text-[11px] text-slate-500 font-medium">wespeak.com</span>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        // ------------------------------------------------------------------
+        // 9. TOAST NOTIFICATIONS & EVENT LISTENERS
+        // ------------------------------------------------------------------
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+
+            const colors = {
+                success: 'border-emerald-500/40 bg-slate-900/95 text-emerald-300',
+                error: 'border-rose-500/40 bg-slate-900/95 text-rose-300',
+                info: 'border-indigo-500/40 bg-slate-900/95 text-indigo-200'
+            };
+
+            const toast = document.createElement('div');
+            toast.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-xl backdrop-blur-md text-xs sm:text-sm font-medium animate-fade-in-up ${colors[type] || colors.info}`;
+            toast.textContent = message;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.25s ease';
+                setTimeout(() => toast.remove(), 260);
+            }, 3200);
+        }
+
+        function setupEventListeners() {
+            // Character counter
+            const thoughtInput = document.getElementById('thought-input');
+            const charCounter = document.getElementById('char-counter');
+            if (thoughtInput && charCounter) {
+                thoughtInput.addEventListener('input', () => {
+                    charCounter.textContent = `${thoughtInput.value.length} / 600`;
+                });
+
+                // Ctrl+Enter / Cmd+Enter shortcut to post
+                thoughtInput.addEventListener('keydown', (e) => {
+                    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                        window.handlePublishThought();
+                    }
+                });
+            }
+
+            // Composer tag selection
+            document.querySelectorAll('.tag-select-btn').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    selectedComposerTag = btn.getAttribute('data-tag');
+                    document.querySelectorAll('.tag-select-btn').forEach((b) => {
+                        if (b === btn) {
+                            b.className = 'tag-select-btn active px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all flex items-center gap-1.5 bg-indigo-500/20 text-indigo-300 border-indigo-500/40';
+                        } else {
+                            b.className = 'tag-select-btn px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all flex items-center gap-1.5 bg-slate-900/70 text-slate-400 border-slate-800 hover:border-slate-700 hover:text-slate-200';
+                        }
+                    });
+                });
+            });
+
+            // Search bar listener
+            const searchInput = document.getElementById('search-input');
+            if (searchInput) {
+                searchInput.addEventListener('input', (e) => {
+                    searchQuery = e.target.value.trim();
+                    renderThoughtsFeed();
+                });
+            }
+        }
+
+        // ------------------------------------------------------------------
+        // 10. INITIALIZE APP ON LOAD
+        // ------------------------------------------------------------------
+        function initApp() {
+            lucide.createIcons();
+            updateLiveClock();
+            setInterval(updateLiveClock, 15000);
+
+            setupEventListeners();
+            syncIdentityUI();
+
+            // Prompt first-time visitors for their name before posting
+            if (!currentUserName || currentUserName.trim().length < 2) {
+                openNameModal(false);
+            }
+
+            initCloudSync();
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initApp);
+        } else {
+            initApp();
+        }
+    </script>
+</body>
+</html>
